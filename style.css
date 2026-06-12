@@ -716,4 +716,53 @@ body {
             color: white;
             min-height: 100vh;
 
-        }    
+        }
+
+/* クリア画面のレスポンシブ対応 */
+@media screen and (max-width: 768px) {
+    .clear-title {
+        font-size: 4rem;
+    }
+    .bonus-title {
+        font-size: 2.2rem;
+    }
+    .clear-badge {
+        font-size: 6rem;
+    }
+    .final-stats {
+        font-size: 1.8rem;
+        gap: 20px;
+    }
+    .clear-actions {
+        bottom: 40px;
+        flex-direction: column; /* ボタンを縦並びに */
+        align-items: center;
+        gap: 15px;
+    }
+    .cool-btn {
+        min-width: 200px;
+        padding: 12px 20px;
+        font-size: 1.1rem;
+    }
+    .light-rays {
+        width: 350px;
+        height: 350px;
+    }
+}
+
+@media screen and (max-width: 480px) {
+    .clear-title {
+        font-size: 2.8rem;
+    }
+    .bonus-title {
+        font-size: 1.6rem;
+    }
+    .clear-badge {
+        font-size: 4.5rem;
+    }
+    .final-stats {
+        font-size: 1.4rem;
+        flex-direction: column;
+        gap: 10px;
+    }
+}

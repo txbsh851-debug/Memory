@@ -7,11 +7,54 @@
     <link rel="stylesheet" href="style.css">
     <script src="script_game.js" defer></script>
     <style>
-        /* トランプ表面の数字（ランク）をメイリオ太字に設定 */
-        .rank-top-right,
+        /* トランプ表面を正確なデザインに再現するスタイル */
+        .card-front {
+            background-color: #fff;
+            color: #000;
+            border-radius: 8px;
+            position: relative;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            font-family: "Georgia", "Meiryo", serif;
+        }
+
+        /* 赤いスート（ハート・ダイヤ）用の色設定 */
+        .card-front.suit-heart,
+        .card-front.suit-diamond,
+        .card-front.red {
+            color: #d40000;
+        }
+
+        /* 左上と右下の記号・数字の正確な配置 */
+        .rank-top-right, 
         .rank-bottom-left {
-            font-family: "Meiryo", "メイリオ", sans-serif;
+            position: absolute;
+            font-size: 1.2rem;
             font-weight: bold;
+            line-height: 1;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .rank-top-right {
+            top: 5px;
+            right: 5px;
+        }
+
+        .rank-bottom-left {
+            bottom: 5px;
+            left: 5px;
+            transform: rotate(180deg); /* 本物のトランプのように逆さにする */
+        }
+
+        /* 中央に大きな図柄を表示する場合のスタイル */
+        .suit-center {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 3rem;
         }
     </style>
 </head>
