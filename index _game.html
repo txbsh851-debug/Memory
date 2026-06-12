@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>神経衰弱 - プレイ中</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="script_game.js" defer></script>
+    <style>
+        /* トランプ表面の数字（ランク）をメイリオ太字に設定 */
+        .rank-top-right,
+        .rank-bottom-left {
+            font-family: "Meiryo", "メイリオ", sans-serif;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <main class="game-container">
+        <!-- 難易度選択（右上に配置） -->
+        <div class="difficulty-selection-top">
+            <label><input type="radio" name="difficulty" value="12"> 初級 (12枚)</label>
+            <label><input type="radio" name="difficulty" value="18"> 中級 (18枚)</label>
+            <label><input type="radio" name="difficulty" value="26"> 上級 (26枚)</label>
+        </div>
+
+        <section id="game-board" class="game-board"></section>
+        <nav class="game-controls">
+            <button id="game-help-btn">使い方</button>
+            <button id="game-start-btn">スタート</button>
+            <button id="game-pause-btn">一時停止</button>
+        </nav>
+
+        <!-- 対戦スコア表示 -->
+        <div id="player-score" class="score-display player-side">YOU: 0</div>
+        <div id="com-score" class="score-display com-side">COM: 0</div>
+
+        <!-- 初級クリア専用リッチ画面 -->
+        <div id="clear-overlay" class="clear-overlay">
+            <div id="victory-bg" class="victory-bg"></div>
+            <div class="clear-content">
+                <h2 class="clear-title default-clear-item">初級クリア！</h2>
+                <div id="bonus-title" class="bonus-title"></div>
+                <div class="badge-container default-clear-item">
+                    <div class="light-rays"></div>
+                    <div class="clear-badge">🏆</div>
+                </div>
+                <div id="final-stats" class="final-stats default-clear-item">
+                    <span id="final-player-score">YOU: 0</span>
+                    <span class="vs-text">VS</span>
+                    <span id="final-com-score">COM: 0</span>
+                </div>
+                <div class="clear-actions stylish-nav">
+                    <button id="next-level-btn" class="cool-btn">次のステージへ</button>
+                    <button class="cool-btn" onclick="location.href='index.html'">タイトルへ戻る</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ゲームオーバー画面 -->
+        <div id="gameover-overlay" class="gameover-overlay">
+            <div class="gameover-content">
+                <img src="./image/Fail.png" alt="Game Over" class="gameover-image">
+                <div class="gameover-actions clear-actions">
+                    <button id="retry-game-btn" class="cool-btn">もう一回やる</button>
+                    <button class="cool-btn" onclick="location.href='index.html'">タイトルへ戻る</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 使い方モーダル -->
+        <div id="help-modal" class="modal">
+            <div class="modal-content">
+                <span class="modal-close">&times;</span>
+                <h2 class="modal-title">HOW TO PLAY</h2>
+                <ul class="modal-list">
+                    <li>カードをクリックしてめくります。</li>
+                    <li>同じ数字のペアを揃えるとカードを獲得できます。</li>
+                    <li>全てのカードを揃えて、COMより多くのポイントを獲得すれば勝利です！</li>
+                </ul>
+            </div>
+        </div>
+    </main>
+</body>
+</html>
