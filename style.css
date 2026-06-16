@@ -16,7 +16,8 @@ body {
 
 .game-board {
     display: grid;
-    grid-template-columns: repeat(8, var(--card-width)); /* 8列に変更 */
+    grid-template-columns: repeat(auto-fit, var(--card-width));
+    width: 100%;
     justify-content: center; /* グリッド全体を中央に寄せる */
     gap: 10px;
     perspective: 1000px;
@@ -191,37 +192,126 @@ body {
     letter-spacing: 0.5em; /* 文字間隔が広がるアニメーション */
 }
 
+#top-help-btn {
+    position: absolute;
+    bottom: 160px;
+    padding: 10px 30px;
+    font-size: 1.2rem;
+    font-family: 'Georgia', serif;
+    font-weight: bold;
+    color: #bf953f;
+    background: rgba(15, 15, 15, 0.85);
+    border: 1px solid #bf953f;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: all 0.3s;
+    backdrop-filter: blur(10px);
+    letter-spacing: 0.2em;
+}
+
+#top-help-btn:hover {
+    background: #bf953f;
+    color: #000;
+    transform: scale(1.05);
+}
+
 /* ゲーム画面用コントロールボタン */
 .game-controls {
     position: fixed;
-    top: 100px; /* 使い方・スタート・一時停止ボタンを下に下げる */
-    left: 50%;
-    transform: translateX(-50%);
+    top: 40px;
+    left: 25px;
     display: flex;
-    gap: 15px;
-    z-index: 100;
+    flex-direction: column;
+    gap: 12px;
+    z-index: 1000;
+    align-items: flex-start;
 }
 
 .game-controls button {
-    padding: 12px 30px; /* ボタンの余白を縮小 */
-    background: rgba(15, 15, 15, 0.8);
+    padding: 10px 20px;
+    background: rgba(15, 15, 15, 0.85);
     color: #bf953f;
     border: 1px solid #bf953f;
     cursor: pointer;
     font-family: 'Georgia', serif;
-    font-size: 1.2rem; /* フォントを小さく */
+    font-size: 0.85rem;
     font-weight: bold;
-    transition: all 0.3s;
-    border-radius: 4px;
+    transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+    border-radius: 2px;
+    backdrop-filter: blur(5px);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+    min-width: 100px;
+    text-align: center;
+    user-select: none;
 }
 
 .game-controls button:hover {
     background: #bf953f;
     color: #000;
+    box-shadow: 0 0 20px rgba(191, 149, 63, 0.4);
+    transform: translateY(-2px);
+}
+
+.game-container {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.playfield-container {
+    margin: 180px auto 40px; /* プレイフィールド全体を上に移動 */
+    padding: 20px;
+    background: rgba(20, 60, 20, 0.7); /* 深みのあるカジノグリーン */
+    border: 4px solid #bf953f; /* 豪華なゴールドのフレーム（少し細く調整） */
+    border-radius: 15px; /* 角の丸みをシャープに */
+    box-shadow: 
+        0 30px 100px rgba(0, 0, 0, 0.8),
+        inset 0 0 150px rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(10px);
+    width: 95%;
+    max-width: 1000px;
+    box-sizing: border-box;
+}
+
+/* プレイフィールドのレスポンシブ対応 */
+@media (max-width: 950px) {
+    .playfield-container {
+        margin-top: 80px; /* 上方移動に合わせて調整 */
+        padding: 15px;
+        border-radius: 10px; /* 角の丸みをシャープに */
+        border-width: 3px;
+    }
+}
+
+@media (max-width: 768px) {
+    :root {
+        --card-width: 80px;
+        --card-height: 112px;
+    }
+    .rank-top-right, .rank-bottom-left { font-size: 1.2rem; }
+    .suit-center { font-size: 2.2rem; }
+    .score-display { font-size: 2rem; top: 110px; }
+}
+
+@media (max-width: 480px) {
+    :root {
+        --card-width: 60px;
+        --card-height: 84px;
+    }
+    .playfield-container {
+        margin-top: 60px; /* 上方移動に合わせて調整 */
+        padding: 10px;
+        border-radius: 8px; /* 角の丸みをシャープに */
+        border-width: 2px;
+    }
+    .rank-top-right, .rank-bottom-left { font-size: 0.9rem; }
+    .suit-center { font-size: 1.6rem; }
+    .score-display { font-size: 1.8rem; }
 }
 
 .game-board {
-    margin-top: 150px; /* カードをさらに上に配置 */
+    margin-top: 0;
 }
 
 /* 難易度選択（ゲーム画面右上）のスタイリング */
@@ -284,8 +374,8 @@ body {
 /* スコア表示（プレイヤー vs COM） */
 .score-display {
     position: fixed;
-    bottom: 40px;
-    font-size: 4rem; /* 大きく配置 */
+    top: 70px;
+    font-size: 2.8rem; /* 上部配置に合わせてサイズを最適化 */
     font-family: 'Georgia', serif;
     font-weight: 900;
     color: #bf953f;
@@ -294,21 +384,25 @@ body {
     pointer-events: none; /* ゲーム操作の邪魔をしない */
     letter-spacing: 0.05em;
     transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-    opacity: 0.4;
+    opacity: 0.6;
+    width: 250px;
+    text-align: center;
 }
 
 .player-side {
-    left: 50px;
+    left: 50%;
+    margin-left: -320px; /* 中央から左へ配置 */
 }
 
 .com-side {
-    right: 50px;
+    left: 50%;
+    margin-left: 70px; /* 中央から右へ配置 */
 }
 
 /* 現在のターンのプレイヤーを強調 */
 .score-display.active {
     opacity: 1;
-    transform: scale(1.2);
+    transform: scale(1.15); /* 強調度合いを微調整 */
     text-shadow: 0 0 30px rgba(191, 149, 63, 0.6), 4px 4px 15px rgba(0, 0, 0, 0.8);
 }
 
@@ -591,24 +685,22 @@ body {
 
 /* モーダル基本設定 */
 .modal {
-    display: none;
-    position: fixed;
-    z-index: 3000;
-    left: 0;
-    top: 0;
-    width: 100%;
-    height: 100%;
-    background-color: rgba(0,0,0,0.8);
-    backdrop-filter: blur(5px);
+    padding: 0;
+    border: none;
+    background: transparent;
+    max-width: 500px;
+    width: 90%;
+}
+
+.modal::backdrop {
+    background-color: rgba(0, 0, 0, 0.2);
+    backdrop-filter: blur(1px);
 }
 
 .modal-content {
     background: rgba(15, 15, 15, 0.95);
-    margin: 15% auto;
     padding: 40px;
     border: 2px solid #bf953f;
-    width: 50%;
-    max-width: 500px;
     color: #fcf6ba;
     position: relative;
     box-shadow: 0 0 30px rgba(191, 149, 63, 0.3);
@@ -718,51 +810,18 @@ body {
 
         }
 
-/* クリア画面のレスポンシブ対応 */
-@media screen and (max-width: 768px) {
-    .clear-title {
-        font-size: 4rem;
-    }
-    .bonus-title {
-        font-size: 2.2rem;
-    }
-    .clear-badge {
-        font-size: 6rem;
-    }
-    .final-stats {
-        font-size: 1.8rem;
-        gap: 20px;
-    }
-    .clear-actions {
-        bottom: 40px;
-        flex-direction: column; /* ボタンを縦並びに */
-        align-items: center;
-        gap: 15px;
-    }
-    .cool-btn {
-        min-width: 200px;
-        padding: 12px 20px;
-        font-size: 1.1rem;
-    }
-    .light-rays {
-        width: 350px;
-        height: 350px;
-    }
-}
+        .rank-bottom-left {
+            font-family: "Meiryo", "メイリオ", sans-serif;
+            font-weight: bold;
+        }
 
-@media screen and (max-width: 480px) {
-    .clear-title {
-        font-size: 2.8rem;
-    }
-    .bonus-title {
-        font-size: 1.6rem;
-    }
-    .clear-badge {
-        font-size: 4.5rem;
-    }
-    .final-stats {
-        font-size: 1.4rem;
-        flex-direction: column;
-        gap: 10px;
-    }
-}
+        /* スプライトシートを使用したカード表面の設定 */
+        .card-front {
+            background-image: url('./image/cards.png');
+            background-size: 1300% 400%; /* 横13枚、縦4枚 */
+            background-repeat: no-repeat;
+            width: 100%;
+            height: 100%;
+            background-color: white;
+            border-radius: 5px;
+        }

@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>初級クリア - 神経衰弱</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="clear-page">
+    <div class="clear-overlay beginner-clear" style="display: flex;">
+        <div id="victory-bg" class="victory-bg"></div>
+        <div class="clear-content">
+            <h2 class="clear-title">初級クリア！</h2>
+            <div class="badge-container">
+                <div class="light-rays"></div>
+                <div class="clear-badge">🏆</div>
+            </div>
+            <div id="final-stats" class="final-stats">
+                <!-- スコアを表示する場合は script_game.js 等で制御が必要 -->
+                <span id="final-player-score">YOU: 0</span>
+                <span class="vs-text">VS</span>
+                <span id="final-com-score">COM: 0</span>
+            </div>
+            <div class="clear-actions stylish-nav">
+                <button class="cool-btn" onclick="location.href='index _game.html?cards=18'">中級に挑戦</button>
+                <button class="cool-btn" onclick="location.href='index.html'">タイトルへ戻る</button>
+            </div>
+        </div>
+    </div>
+    <script>
+        // 保存されたスコアを反映
+        document.getElementById('final-player-score').innerText = `YOU: ${localStorage.getItem('final_player_score') || 0}`;
+        document.getElementById('final-com-score').innerText = `COM: ${localStorage.getItem('final_com_score') || 0}`;
+    </script>
+</body>
+</html>

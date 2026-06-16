@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>全ステージクリア！ - 神経衰弱</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="clear-page">
+    <div class="clear-overlay final-clear" style="display: flex;">
+        <div id="victory-bg" class="victory-bg"></div>
+        <div class="clear-content">
+            <h2 class="clear-title">全ステージクリア！</h2>
+            <div class="badge-container">
+                <div class="light-rays"></div>
+                <div class="clear-badge">👑</div>
+            </div>
+            <div id="final-stats" class="final-stats">
+                <span id="final-player-score">YOU: 0</span>
+                <span class="vs-text">VS</span>
+                <span id="final-com-score">COM: 0</span>
+            </div>
+            <div class="clear-actions stylish-nav">
+                <button class="cool-btn" id="play-again-btn">もう一度遊ぶ</button>
+                <button class="cool-btn" onclick="location.href='index.html'">タイトルへ戻る</button>
+            </div>
+        </div>
+    </div>
+    <script>
+        // 保存されたスコアを反映
+        document.getElementById('final-player-score').innerText = `YOU: ${localStorage.getItem('final_player_score') || 0}`;
+        document.getElementById('final-com-score').innerText = `COM: ${localStorage.getItem('final_com_score') || 0}`;
+
+        // 直前に遊んだ枚数でリトライできるように設定
+        const lastCount = localStorage.getItem('last_card_count') || '26';
+        document.getElementById('play-again-btn').onclick = () => {
+            location.href = `index _game.html?cards=${lastCount}`;
+        };
+    </script>
+</body>
+</html>

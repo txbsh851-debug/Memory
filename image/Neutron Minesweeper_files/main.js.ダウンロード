@@ -1,0 +1,165 @@
+import { createShuffledStages, TOTAL_TIME_SECONDS } from "./data/stages.js";
+import { createGameState } from "./core/gameState.js";
+import { createTimer } from "./core/timer.js";
+import { renderApp } from "./core/renderApp.js";
+
+const dom = {
+  app: document.querySelector("#app"),
+  missionText: document.querySelector("#mission-text"),
+  progress: document.querySelector("#stage-progress"),
+  stageIndicator: document.querySelector("#stage-indicator"),
+  timerDisplay: document.querySelector("#timer-display"),
+  sidebarArtFrame: document.querySelector(".sidebar-art-frame"),
+  introTemplate: document.querySelector("#intro-template"),
+};
+
+let gameState = createGameState(createShuffledStages());
+let lastManualStageId = null;
+let lastRadioMessage = "";
+const defaultTelemetry = {
+  gps: {
+    lat: 35.6762,
+    lng: 139.6503,
+    label: "Tokyo, JP",
+  },
+};
+
+function createGpsTelemetry(gps) {
+  const state = { ...gps };
+
+  return new Proxy(state, {
+    set(target, property, value) {
+      target[property] = value;
+      window.dispatchEvent(new CustomEvent("target-telemetry-change", {
+        detail: { gps: { ...target } },
+      }));
+      return true;
+    },
+  });
+}
+
+function resetTargetTelemetry() {
+  window.targetTelemetry = {
+    get gps() {
+      return this._gps;
+    },
+    set gps(nextGps) {
+      const baseGps = this._gps ? { ...this._gps } : {};
+      this._gps = createGpsTelemetry({ ...baseGps, ...nextGps });
+      window.dispatchEvent(new CustomEvent("target-telemetry-change", {
+        detail: { gps: { ...this._gps } },
+      }));
+    },
+    _gps: createGpsTelemetry(defaultTelemetry.gps),
+  };
+}
+
+resetTargetTelemetry();
+
+const timer = createTimer(TOTAL_TIME_SECONDS, {
+  onTick: (secondsLeft) => {
+    gameState.setTimeLeft(secondsLeft);
+    syncStatus();
+  },
+  onElapsed: () => {
+    gameState.failMission("時間切れです。中性子爆弾の全モジュールが再ロックされ、臨界シーケンスが再開しました。");
+    render();
+  },
+});
+
+function printManual(stage) {
+  if (!stage || stage.id === lastManualStageId) {
+    return;
+  }
+
+  lastManualStageId = stage.id;
+  console.clear();
+  console.log("%cREMOTE DEFUSAL CONSOLE", "color:#57d68d;font-weight:bold;font-size:16px;");
+  console.log("%cAGENCY: JAPAN COUNTERTERROR INTELLIGENCE RESPONSE OFFICE", "color:#72b7ff;font-weight:bold;");
+  console.log("%cAUTHORIZED OPERATOR: ECHO-9", "color:#72b7ff;font-weight:bold;");
+  console.log("%cTHREAT ORIGIN: OVERSEAS TERROR NETWORK", "color:#ffd166;font-weight:bold;");
+  console.log("%cTARGET CITY: TOKYO, JAPAN", "color:#ffd166;font-weight:bold;");
+  console.log("%cIMPACT: catastrophic civilian losses if detonation occurs", "color:#ff8f8f;");
+  console.log("%cMODE: LIVE OPERATION / NO SIMULATION", "color:#ff8f8f;font-weight:bold;");
+  console.log("%cTELEMETRY HANDLE: window.targetTelemetry", "color:#72b7ff;");
+  console.log(" ");
+  stage.manual?.forEach((line) => console.log(line));
+}
+
+function printRadioMessage(message) {
+  if (!message || message === lastRadioMessage) {
+    return;
+  }
+
+  lastRadioMessage = message;
+  console.log(" ");
+  console.log(`%c${message}`, "color:#9fe6b8;font-style:italic;");
+}
+
+function syncStatus() {
+  const status = gameState.getStatus();
+  const totalMs = TOTAL_TIME_SECONDS * 1000;
+  const clampedTimeLeft = Math.max(0, Math.min(totalMs, status.timeLeft));
+  const displayTime = status.mode === "intro" ? totalMs : clampedTimeLeft;
+  const dangerLevel = status.mode === "intro" ? 0 : (totalMs > 0 ? 1 - (clampedTimeLeft / totalMs) : 0);
+
+  dom.stageIndicator.textContent = `${String(status.stageNumber).padStart(2, "0")} / ${String(status.totalStages).padStart(2, "0")}`;
+  dom.progress.max = status.totalStages;
+  dom.progress.value = status.completedStages;
+  dom.timerDisplay.textContent = timer.format(displayTime);
+  dom.missionText.textContent = status.missionText;
+
+  if (dom.sidebarArtFrame) {
+    dom.sidebarArtFrame.style.setProperty("--danger-level", dangerLevel.toFixed(4));
+  }
+}
+
+function render() {
+  const status = gameState.getStatus();
+  syncStatus();
+  if (status.mode === "active") {
+    printManual(status.currentStage);
+  }
+  printRadioMessage(status.radioMessage);
+  renderApp({
+    root: dom.app,
+    introTemplate: dom.introTemplate,
+    state: status,
+    startGame: () => {
+      lastManualStageId = null;
+      lastRadioMessage = "";
+      resetTargetTelemetry();
+      gameState = createGameState(createShuffledStages());
+      gameState.startMission();
+      timer.reset();
+      timer.start();
+      render();
+    },
+    restartGame: () => {
+      lastManualStageId = null;
+      lastRadioMessage = "";
+      resetTargetTelemetry();
+      gameState = createGameState(createShuffledStages());
+      gameState.resetMission();
+      timer.reset();
+      syncStatus();
+      render();
+    },
+    submitStage: (payload) => {
+      const result = gameState.submitStage(payload);
+      if (result.penaltyMs) {
+        timer.penalize(result.penaltyMs);
+      }
+      if (result.finished) {
+        timer.stop();
+      }
+      render();
+    },
+    interactStage: (payload) => {
+      gameState.updateStageData(payload);
+      render();
+    },
+  });
+}
+
+render();
