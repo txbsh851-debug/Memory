@@ -8,21 +8,11 @@ document.addEventListener('DOMContentLoaded', () => {
     // トランプのランクの定義 (A, 2-10, J, Q, K)
     const ranks = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'];
     let symbols = [];
-    
-    // 必要なペア数分だけランクとスートを割り当て
-    const pairsNeeded = cardCount / 2;
-    for (let i = 0; i < pairsNeeded; i++) {
-        const rankIndex = i % 13; // 13ランクを超えたら再びAから
-        const rank = ranks[rankIndex];
-        const rowOffset = i < 13 ? 0 : 2; // 13ペア目までは0-1行目、それ以降は2-3行目を使用
-
-        const suit1 = rowOffset === 0 ? '♠' : '♦';
-        const color1 = rowOffset === 0 ? 'black' : 'red';
-        const suit2 = rowOffset === 0 ? '♥' : '♣';
-        const color2 = rowOffset === 0 ? 'red' : 'black';
-
-        symbols.push({ rank: rank, icon: `${suit1}${rank}`, color: color1, col: rankIndex, row: rowOffset });
-        symbols.push({ rank: rank, icon: `${suit2}${rank}`, color: color2, col: rankIndex, row: rowOffset + 1 });
+    // 必要なペア数分だけランクを選び、スート（マーク）を割り当ててペアを作成
+    for (let i = 0; i < cardCount / 2; i++) {
+        const rank = ranks[i];
+        symbols.push({ rank: rank, icon: `♠${rank}`, color: 'black' });
+        symbols.push({ rank: rank, icon: `♥${rank}`, color: 'red' });
     }
 
     let flippedCards = [];
@@ -61,18 +51,7 @@ document.addEventListener('DOMContentLoaded', () => {
             card.dataset.icon = symbol.icon;
             card.dataset.color = symbol.color;
             card.dataset.index = index;
-
-            // 3D構造の作成
-            const suit = symbol.icon.charAt(0);
-            const xPos = (symbol.col / 12) * 100;
-            const yPos = (symbol.row / 3) * 100;
-
-            card.innerHTML = `
-                <div class="card-inner">
-                    <div class="card-back"></div>
-                    <div class="card-front" style="background-position: ${xPos}% ${yPos}%;"></div>
-                </div>`;
-
+            // card.innerText = '☆';
             board.appendChild(card);
         });
     }
@@ -93,6 +72,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function flipCard(card) {
         card.classList.add('flipped');
+        const rank = card.dataset.rank;
+        const suit = card.dataset.icon.charAt(0);
+        card.innerHTML = `
+            <div class="rank-top-right">${rank}</div>
+            <div class="suit-center">${suit}</div>
+            <div class="rank-bottom-left">${rank}</div>`;
+
+        if (card.dataset.color === 'red') card.classList.add('red-card');
         flippedCards.push(card);
 
         if (flippedCards.length === 2) {
@@ -129,12 +116,11 @@ document.addEventListener('DOMContentLoaded', () => {
                     // スコアを保存して、各難易度ごとのクリア画面へ遷移
                     localStorage.setItem('final_player_score', playerScore);
                     localStorage.setItem('final_com_score', comScore);
-                    localStorage.setItem('last_card_count', cardCount);
 
                     setTimeout(() => {
                         if (cardCount === 12) location.href = 'first_stage_clear.html';
                         else if (cardCount === 18) location.href = 'middle_stage_clear.html';
-                        else if (cardCount >= 26) location.href = 'final_stage_clear.html';
+                        else if (cardCount === 26) location.href = 'final_stage_clear.html';
                     }, 1000); // 最後のカードがめくれるのを待ってから遷移
                 } else {
                     // プレイヤーが負けた場合、ゲームオーバー画面を表示
@@ -174,6 +160,8 @@ document.addEventListener('DOMContentLoaded', () => {
         setTimeout(() => {
             flippedCards.forEach(card => {
                 card.classList.remove('flipped');
+                card.classList.remove('red-card');
+                card.innerText = ''; // カードを元の状態に戻す
             });
             resetBoard();
             
